@@ -41,6 +41,8 @@ that touch the same page can share a file when they depend on the same code.
 - **Highlights** pinned rows with a light orange background, a bold title, and
   an always-visible orange pin icon.
 
+![Pinned routes sorted to the top and highlighted](docs/pinned-routes.png)
+
 ### How it works
 
 The Routes list is virtualized: only the visible rows exist in the page, so rows
@@ -85,6 +87,10 @@ The default settings turn it blue so it stands out behind a red route. A
 **Heatmap: Blue / Original** button appears at the top of the map, just left of
 the Layers button, whenever the global heatmap is on. Click it to switch between
 the recolored and the original look. Your choice is remembered between visits.
+
+| Blue (default) | Original |
+| --- | --- |
+| ![Heatmap recolored blue](docs/heatmap-blue.png) | ![Original red heatmap](docs/heatmap-original.png) |
 
 Edit the constants at the top of the script to change the look:
 
