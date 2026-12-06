@@ -9,6 +9,7 @@ userscript managers.
 | Script | What it does |
 | --- | --- |
 | [rwgps-pinned-highlight.user.js](rwgps-pinned-highlight.user.js) | Sorts pinned routes to the top of the Routes list and highlights them |
+| [rwgps-heatmap-color.user.js](rwgps-heatmap-color.user.js) | Recolors the global heatmap (blue by default) so it stands out behind red routes, with a button to switch back |
 
 ## Requirements
 
@@ -71,3 +72,50 @@ page's own context and patches `fetch` before the first request.
   different endpoint and has not been checked.
 - The scripts rely on Ride with GPS's unofficial page structure and may break
   when the site changes.
+
+## rwgps-heatmap-color
+
+Recolors the global heatmap in the route planner. The heatmap tiles are
+pre-colored PNGs (a pink-red core, purple middle, and faint cyan halo), so the
+script doesn't touch the images. It sets MapLibre raster paint properties
+(`raster-hue-rotate`, `raster-saturation`, `raster-opacity`) on the
+`global_heatmap` layer, which recolor it when it is drawn.
+
+The default settings turn it blue so it stands out behind a red route. A
+**Heatmap: Blue / Original** button appears at the top of the map, just left of
+the Layers button, whenever the global heatmap is on. Click it to switch between
+the recolored and the original look. Your choice is remembered between visits.
+
+Edit the constants at the top of the script to change the look:
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `HUE_ROTATE` | `240` | Degrees. The core is about 345, so 240 gives blue, 180 teal, 120 green, 60 orange |
+| `SATURATION` | `0.2` | `-1` is gray, `1` is more vivid |
+| `OPACITY` | `1` | The site default is `0.9` |
+| `INCLUDE_PERSONAL` | `false` | Also recolor the personal routes and trips heatmaps |
+
+Hue rotation shifts the whole gradient together, so it picks an overall look
+instead of one exact color. The faint halo around roads can turn yellow-green.
+
+### How it works
+
+The map instance isn't exposed globally. The script reads it from the React
+fiber on the `.maplibregl-map` element (`stateNode._map`). Toggling a heatmap
+removes and re-adds its layer, which resets the paint properties, so the script
+re-applies them on every `styledata` and `idle` event. It only writes a value
+when it differs, so it doesn't loop.
+
+The script records the site's own values for each layer the first time it sees
+it, so "Original" restores exactly what the site set. The button is a fixed
+element on `<body>` positioned from the toolbar's Layers button, because the map
+container fills the whole page behind the side panels and the elevation bar.
+
+### Limitations
+
+- Reading the map from the React fiber is unofficial and may break when the
+  site changes how it mounts the map.
+- The button finds the toolbar by the text "Layers". If the site renames it, the
+  button falls back to the bottom-left of the window.
+- The script matches all of `ridewithgps.com` and does nothing on pages without
+  a map.
