@@ -10,6 +10,7 @@ userscript managers.
 | --- | --- |
 | [rwgps-pinned-highlight.user.js](rwgps-pinned-highlight.user.js) | Sorts pinned routes to the top of the Routes list and highlights them |
 | [rwgps-heatmap-color.user.js](rwgps-heatmap-color.user.js) | Recolors the global heatmap (blue by default) so it stands out behind red routes, with a button to switch back |
+| [rwgps-clickable-rows.user.js](rwgps-clickable-rows.user.js) | Opens a route when you click anywhere on its row in the Routes list |
 
 ## Requirements
 
@@ -125,3 +126,25 @@ container fills the whole page behind the side panels and the elevation bar.
   button falls back to the bottom-left of the window.
 - The script matches all of `ridewithgps.com` and does nothing on pages without
   a map.
+
+## rwgps-clickable-rows
+
+Click anywhere on a row in the Routes list to open that route. Ctrl, Cmd,
+Shift or middle click opens it in a new tab.
+
+The select checkbox, the edit, pin and delete icons, the expand arrow and
+existing links keep their normal behavior. Dragging to select text doesn't open
+the route, and neither does clicking inside a row's expanded details.
+
+### How it works
+
+A single click listener on `document` finds the row that was clicked and clicks
+its title link, so the site's own navigation is used. Because the listener is
+delegated, it also covers rows the virtualized list adds while you scroll.
+
+### Limitations
+
+- The script relies on hashed class name prefixes (`_RouteCondensedStats_`,
+  `_mainGrid_`, `_actionsCol_`, `_expandClickTarget_`) and may break when the
+  site changes.
+- It applies to any page that uses the same route rows, not only `/routes`.
